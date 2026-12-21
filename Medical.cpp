@@ -247,3 +247,5 @@ std::vector<Visit> ClinicManager::getPatientVisits(int patientId) const {
     for (const auto& visit : visits) if (visit.patientId == patientId) result.push_back(visit);
     return result;
 }
+
+const std::vector<Visit>& ClinicManager::getVisits() const { return visits; }
