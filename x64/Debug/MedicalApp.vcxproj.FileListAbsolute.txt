@@ -1,0 +1,2 @@
+C:\Users\glebz\Downloads\MedicalApp_VS2019\x64\Debug\MedicalApp.vcxproj.AssemblyReference.cache
+C:\Users\glebz\Downloads\MedicalApp_VS2019\x64\Debug\MedicalApp.exe
