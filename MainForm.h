@@ -4,6 +4,8 @@
 #include <string>
 #include <exception>
 #include <stdexcept>
+#include <map>
+#include <utility>
 
 using namespace System;
 using namespace System::Drawing;
@@ -166,6 +168,55 @@ private:
         }
     }
 
+    void statisticsClick(Object^, EventArgs^) {
+        // Ключ: год и диагноз. Значение: количество посещений.
+        std::map<std::pair<std::string, std::string>, int> statistics;
+
+        for (const auto& visit : manager->getVisits()) {
+            if (visit.visitDate.size() < 4)
+                continue;
+
+            const std::string year = visit.visitDate.substr(0, 4);
+            ++statistics[std::make_pair(year, visit.diagnosis)];
+        }
+
+        Form^ statisticsForm = gcnew Form();
+        statisticsForm->Text = "Статистика болезней";
+        statisticsForm->Width = 650;
+        statisticsForm->Height = 450;
+        statisticsForm->StartPosition = FormStartPosition::CenterParent;
+        statisticsForm->MinimizeBox = false;
+        statisticsForm->MaximizeBox = false;
+        statisticsForm->ShowInTaskbar = false;
+
+        DataGridView^ statisticsGrid = gcnew DataGridView();
+        statisticsGrid->Dock = DockStyle::Fill;
+        statisticsGrid->ReadOnly = true;
+        statisticsGrid->AllowUserToAddRows = false;
+        statisticsGrid->AllowUserToDeleteRows = false;
+        statisticsGrid->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+        statisticsGrid->MultiSelect = false;
+        statisticsGrid->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
+
+        statisticsGrid->Columns->Add("year", "Год");
+        statisticsGrid->Columns->Add("diagnosis", "Диагноз");
+        statisticsGrid->Columns->Add("count", "Количество посещений");
+        statisticsGrid->Columns[0]->FillWeight = 25;
+        statisticsGrid->Columns[1]->FillWeight = 110;
+        statisticsGrid->Columns[2]->FillWeight = 55;
+
+        for (const auto& item : statistics) {
+            statisticsGrid->Rows->Add(
+                fromUtf8(item.first.first),
+                fromUtf8(item.first.second),
+                item.second
+            );
+        }
+
+        statisticsForm->Controls->Add(statisticsGrid);
+        statisticsForm->ShowDialog(this);
+    }
+
     void patientSelectionChanged(Object^, EventArgs^) { refreshVisits(); }
 
 public:
@@ -208,6 +259,12 @@ public:
         importButton->Left = 390; importButton->Top = 82; importButton->Width = 150;
         importButton->Click += gcnew EventHandler(this, &MainForm::importClick);
         Controls->Add(importButton);
+
+        Button^ statisticsButton = gcnew Button();
+        statisticsButton->Text = "Статистика болезней";
+        statisticsButton->Left = 560; statisticsButton->Top = 82; statisticsButton->Width = 180;
+        statisticsButton->Click += gcnew EventHandler(this, &MainForm::statisticsClick);
+        Controls->Add(statisticsButton);
 
         patientsGrid = gcnew DataGridView();
         patientsGrid->Left = 20; patientsGrid->Top = 125; patientsGrid->Width = 1115; patientsGrid->Height = 210;
