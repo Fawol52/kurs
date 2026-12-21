@@ -73,4 +73,5 @@ public:
                   const std::string& treatment, const std::string& recommendations);
     const std::vector<std::shared_ptr<Patient>>& getPatients() const;
     std::vector<Visit> getPatientVisits(int patientId) const;
+    const std::vector<Visit>& getVisits() const;
 };
